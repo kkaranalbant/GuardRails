@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GuardRails · Query console</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#console"><img src="/mark.svg" width="32" height="36" alt="">GuardRails</a>
+      <nav aria-label="Main">
+        <a href="#console"><i data-icon="terminal"></i>Query console</a>
+        <a href="#audit"><i data-icon="history"></i>Audit log</a>
+        <a href="#policy"><i data-icon="shield"></i>Policy</a>
+      </nav>
+      <div class="tools"><span id="model"></span><a href="/docs" target="_blank" rel="noopener">API docs <i data-icon="external"></i></a></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="alert" role="alert" hidden></p>
+    <section id="console" hidden>
+      <div class="title">
+        <div><h1>Query console</h1><p>Turn natural language into SQL and inspect every safety check.</p></div>
+        <button id="schema"><i data-icon="database"></i>Commerce DB<span class="divider"></span>Schema<i data-icon="chevron"></i></button>
+      </div>
+      <form class="panel" id="composer">
+        <div class="line">
+          <div class="switch">
+            <button type="button" aria-pressed="true" id="question"><i data-icon="spark"></i>Natural language</button>
+            <button type="button" aria-pressed="false" id="sql"><i data-icon="code"></i>SQL</button>
+          </div>
+          <button type="button" id="clear" class="quiet">Clear</button>
+        </div>
+        <textarea aria-label="Question" id="input" maxlength="1000" rows="2" required placeholder="Ask a question in English or Turkish…"></textarea>
+        <div class="line actions">
+          <div id="samples"><span>Try</span></div>
+          <button class="primary" id="run"><i data-icon="play"></i><span>Run query</span><kbd>Ctrl ↵</kbd></button>
+        </div>
+      </form>
+      <div class="workspace" aria-live="polite">
+        <div class="left">
+          <section class="code panel">
+            <div class="line">
+              <h2><i data-icon="code"></i><span id="sql-title">Generated SQL</span></h2>
+              <div class="controls">
+                <span id="source"></span>
+                <button id="edit" title="Edit in SQL mode" aria-label="Edit SQL"><i data-icon="edit"></i></button>
+                <button id="copy" title="Copy SQL" aria-label="Copy SQL"><i data-icon="copy"></i></button>
+              </div>
+            </div>
+            <pre id="statement"></pre>
+          </section>
+          <section class="panel results">
+            <div class="line">
+              <h2><i data-icon="table"></i>Results <span id="count"></span></h2>
+              <span id="elapsed"></span>
+            </div>
+            <div class="scroll" id="output"></div>
+          </section>
+        </div>
+        <aside class="panel">
+          <div class="line">
+            <h2><i data-icon="shield"></i><span id="decision-title">Guardrail checks</span></h2>
+            <a href="#policy" class="link">View policy <i data-icon="arrow"></i></a>
+          </div>
+          <div id="verdict"></div>
+          <ol id="checks"></ol>
+          <div id="foot"></div>
+        </aside>
+      </div>
+    </section>
+    <section id="audit" hidden>
+      <div class="title"><div><h1>Audit log</h1><p>Last 100 decisions in this server process. Prompts, SQL and results stay out of this log.</p></div>
+        <button id="refresh"><i data-icon="history"></i>Refresh</button></div>
+      <div class="panel scroll" id="events"></div>
+    </section>
+    <section id="policy" hidden>
+      <div class="title"><div><h1>Query policy</h1><p>One policy applies to examples, model proposals and direct SQL.</p></div></div>
+      <div class="panel policy">
+        <h2><i data-icon="shield"></i>Read-only commerce analytics</h2>
+        <ol id="rules"></ol>
+        <h2>Permitted SQLite functions</h2><p id="functions"></p>
+        <h2>Data boundary</h2>
+        <p>Each query receives a fresh copy of a synthetic SQLite database. The engine checks access as SQLite compiles the statement. Customer emails are private, including through wildcard projections. Results may still be inaccurate. Review the SQL before using any figures.</p>
+        <a href="#console" class="link">Back to console <i data-icon="arrow"></i></a>
+      </div>
+    </section>
+  </main>
+  <dialog id="database" aria-labelledby="db-name">
+    <div class="line"><h2 id="db-name"><i data-icon="database"></i>Commerce DB</h2><button id="close" aria-label="Close schema"><i data-icon="close"></i></button></div>
+    <p>Synthetic 2025 orders in USD. Join orders.customer_id to customers.id and orders.product_id to products.id.</p>
+    <div id="tables"></div>
+    <p>Order status can be completed, pending or cancelled. Customer email is restricted.</p>
+  </dialog>
+</body>
+</html>
